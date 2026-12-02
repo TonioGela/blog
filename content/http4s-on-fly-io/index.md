@@ -118,7 +118,7 @@ We'll add some logging to our `routes` leveraging `log4cats` and `slf4j`:
 ```
 Our logging backend will be `logback`, which we'll configure by adding a `logback.xml` file in our current directory:
 
-{% codeBlock(title="logback.xml", color="green") %}
+{% <ui.codeBlock title="logback.xml" color="green"> %}
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration debug="false">
@@ -137,11 +137,11 @@ Our logging backend will be `logback`, which we'll configure by adding a `logbac
     </root>
 </configuration>
 ```
-{% end %}
+{% </ui.codeBlock> %}
 
 What is lacking now is the logger and server instantiation in our `main` method. Adding it will finally complete our implementation:
 
-{% codeBlock(title="server.scala") %}
+{% <ui.codeBlock title="server.scala"> %}
 ```scala
 //> using scala "3.2.1"
 //> using resourceDir "."
@@ -216,7 +216,7 @@ object Server extends CommandIOApp("helloServer", "Titles you in HTML") {
   )
 }
 ```
-{% end %}
+{% </ui.codeBlock> %}
 
 We added `using resourceDir "."` to make the file `logback.xml` discoverable by logback and `using packaging.packageType "assembly"` to pack our server with all its dependencies to avoid downloading them at every boot.
 
@@ -227,7 +227,7 @@ $ BASE_URL="https://toniogela.dev" scala-cli run .
 2023-01-07 23:46:39,183 [INFO] Server: Serving /foo/
 ```
 
-{{ center_img(path="local-test.webp", width=310, alt="The app served locally", borderRadius="0.5rem") }}
+{{<ui.center_img colocated={page.colocated_path} path="local-test.webp" width={310} alt="The app served locally" borderRadius="0.5rem" />}}
 
 ### Packing the server as a docker application
 
@@ -247,7 +247,8 @@ $ docker run -e BASE_URL="https://toniogela.dev" -p8080:8080 hello-server:0.1.0
 
 Since we'll need to rebuild the app again and the command is quite long, we'll write down a `Justfile` for ease:
 
-{% codeBlock(title="Justfile", color="blue") %}
+{% <ui.codeBlock title="Justfile" color="blue"> %}
+{% raw %}
 ```just
 docker_image_name := "hello-server"
 docker_image_tag  := "0.1.0"
@@ -267,7 +268,8 @@ build:
     --docker-image-tag {{docker_image_tag}} \
     --docker-from {{base_image}}
 ```
-{% end %}
+{% endraw %}
+{% </ui.codeBlock> %}
 
 Now rebuilding the app is as simple as running `just build`
 
@@ -308,7 +310,7 @@ One of the side effects of the last command execution is that `fly.toml` configu
 
 I removed the `[[services.tcp_checks]]` in favour of a `[[services.http_checks]]` that calls our health check API, increased some concurrency limits and **forced HTTPS traffic**, all by following the [configuration reference](https://fly.io/docs/reference/configuration).
 
-{% codeBlock(title="fly.toml", color="green") %}
+{% <ui.codeBlock title="fly.toml" color="green"> %}
 ```toml
 app = "hello-toniogela"
 kill_signal = "SIGINT"
@@ -348,7 +350,7 @@ kill_timeout = 120
     restart_limit = 5
     timeout = "2s"
 ```
-{% end %}
+{% </ui.codeBlock> %}
 
 Even deploying is just a matter of running a single command:
 
@@ -381,7 +383,7 @@ Logs: https://fly.io/apps/hello-toniogela/monitoring
 
 The `--local-only` flag was used to perform the build only locally using the local docker daemon and pushing the previously built image. We can now check that our app is reachable under `https://{appName}.fly.dev`:
 
-{{ center_img(path="fly-domain.webp", width=310, alt="The app served under its fly.dev domain", borderRadius="0.5rem") }}
+{{<ui.center_img colocated={page.colocated_path} path="fly-domain.webp" width={310} alt="The app served under its fly.dev domain" borderRadius="0.5rem" />}}
 
 ### Secrets
 
@@ -397,10 +399,11 @@ Logs: https://fly.io/apps/hello-toniogela/monitoring
 --> v1 deployed successfully
 ```
 
-{{ center_img(path="custom-title.webp", width=310, alt="The app showing the customised title", borderRadius="0.5rem") }}
+{{<ui.center_img colocated={page.colocated_path} path="custom-title.webp" width={310} alt="The app showing the customised title" borderRadius="0.5rem" />}}
 
 We can save these commands for later reuse in our `Justfile`, using dependencies between recipes and default arguments:
 
+{% raw %}
 ```just
 # Deploys on fly.io
 deploy: build
@@ -414,6 +417,7 @@ title label="Hello":
 open:
     open "https://fly.io/apps/hello-toniogela/"
 ```
+{% endraw %}
 
 ## Adding certificates and publishing on our domain
 
@@ -443,11 +447,11 @@ You can configure your DNS for hello.toniogela.dev by:
 
 To speed up the certificate creation, we can visit the dedicated section on our app dashboard and follow the instructions to confirm the domain ownership:
 
-{{ center_img(path="certificates-instruction.webp", width=560, alt="Fly.io dashboard with the certificate instructions", borderRadius="0.5rem") }}
+{{<ui.center_img colocated={page.colocated_path} path="certificates-instruction.webp" width={560} alt="Fly.io dashboard with the certificate instructions" borderRadius="0.5rem" />}}
 
 and setup at our domain's vendor the DNS records as requested:
 
-{{ center_img(path="google-domains.webp", width=560, alt="DNS records at the domain vendor", borderRadius="0.5rem") }}
+{{<ui.center_img colocated={page.colocated_path} path="google-domains.webp" width={560} alt="DNS records at the domain vendor" borderRadius="0.5rem" />}}
 
 After a few minutes, our DNS should be propagated. We can check the status via command line:
 
@@ -469,7 +473,7 @@ Source                    = fly
 
 Now we can enjoy our app directly from our domain :tada::tada::tada:
 
-{{ center_img(path="complete.webp", width=310, alt="The app served from the custom domain", borderRadius="0.5rem") }}
+{{<ui.center_img colocated={page.colocated_path} path="complete.webp" width={310} alt="The app served from the custom domain" borderRadius="0.5rem" />}}
 
 ## Conclusions
 

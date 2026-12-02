@@ -23,12 +23,12 @@ A simple idea for a cross-compiled library may be a wrapper for a simple static 
 
 Ideally printing this string in **different "conditions"** will produce different outputs, i.e.
 
-{% codeBlock(title="platform.sc", color="red") %}
+{% <ui.codeBlock title="platform.sc" color="red"> %}
 ```scala
 //> using dep my-group-id::my-library::latest.release
 println(Platform.platformAndVersion)
 ```
-{% end %}
+{% </ui.codeBlock> %}
 
 ```cli
 $ scala-cli run platform.sc
@@ -56,14 +56,14 @@ Sbt leverages suffixes even when it has to differentiate an artifact that was co
 
 While sbt supports out of the box cross-building for different Scala versions, cross compiling a library for different platforms requires using [sbt-crossproject]. Since we'll build for all the three supported platforms, we have to use both scala-js and scala-native plugins, each in combination with its cross-project plugin
 
-{% codeBlock(title="project/plugins.sbt", color="red") %}
+{% <ui.codeBlock title="project/plugins.sbt" color="red"> %}
 ```scala
 addSbtPlugin("org.scala-js"       % "sbt-scalajs"                   % "1.13.1")
 addSbtPlugin("org.portable-scala" % "sbt-scalajs-crossproject"      % "1.2.0")
 addSbtPlugin("org.scala-native"   % "sbt-scala-native"              % "0.4.14")
 addSbtPlugin("org.portable-scala" % "sbt-scala-native-crossproject" % "1.2.0")
 ```
-{% end %}
+{% </ui.codeBlock> %}
 
 `BUT we'll use it through sbt-tl`
 

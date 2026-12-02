@@ -8,13 +8,13 @@ draft = true
 description = "A tale of a slow descent into `Nix` and later `NixOs` starting from a Darwin machine while avoiding flakes w/o any means of generality whatsoever."
 +++
 
-{% quote() %}If you're not interested in my short personal update feel free to skip to [A humble beginning](#a-humble-beginning) {% end %}
+{% <ui.quote> %}If you're not interested in my short personal update feel free to skip to [A humble beginning](#a-humble-beginning) {% </ui.quote> %}
 
 As it stands out looking at the publication date of the last post on this blog, I've been away from it since two years ago and the last time I just wrote a few lines to state that I was about to put myself in the niche of sw developers not using what has now been renamed to X.
 
 My life since then has been good, fun and satisfying in many different ways, and the tldr is that me and my partner had a daughter, that she's the best thing that has happened to this planet since forever, that I love spending a lot of time with her and that's basically what has happened daily since then. There has been other changes too, but let's be frank, you're here reading this blog post because you're interested in just one of these:
 
-{% quote() %}I now use NixOS btw{% end %}
+{% <ui.quote> %}I now use NixOS btw{% </ui.quote> %}
 
 Most of the people that knows me also knows that for most of my career I've been committed mostly into using [Scala], advocating for it, loving it and despite this is pretty much unchanged nowadays (I do still use it at `$WORK`), I've definitely stopped contributing to it and to the [Typelevel] stack that I'm still so fond of. The reason for such a change (if you exclude sleep deprivation, lack of time, aliens and similar) is mostly that my attention in the last two years has been dragged towards [Nix].
 
@@ -24,9 +24,9 @@ I'm writing about my experience with Nix because it's mostly a story about me co
 
 As such, expect this series of posts to be a story, a tutorial and self-documentation material packed with strong personal opinions about technical topics.
 
-{% quote() %}**DISCLAIMER #1** To the avid flakes user: I never found myself in the need to use flakes so you won't find any usage of them here.{% end %}
+{% <ui.quote> %}**DISCLAIMER #1** To the avid flakes user: I never found myself in the need to use flakes so you won't find any usage of them here.{% </ui.quote> %}
 
-{% quote() %}**DISCLAIMER #2** I haven't use any AI tool or LLM to write this or any of the other posts contents, but I've used it and still I use it to debug what's happening on my machine in case of bugs, simply feeding it my system journal and asking it for explanations. The consequent fixes to ny nixos configuration, despite being handwritten, might then be the result of an LLM suggestion, and some of those might end up in some of this posts.{% end %}
+{% <ui.quote> %}**DISCLAIMER #2** I haven't use any AI tool or LLM to write this or any of the other posts contents, but I've used it and still I use it to debug what's happening on my machine in case of bugs, simply feeding it my system journal and asking it for explanations. The consequent fixes to ny nixos configuration, despite being handwritten, might then be the result of an LLM suggestion, and some of those might end up in some of this posts.{% </ui.quote> %}
 
 # A humble beginning
 
@@ -45,7 +45,7 @@ Tutorial, guide, storytelling, idk:
 - Creating a builder also for nixos
 - Nixos modules and home-manager modules
 
-{% codeBlock(title="foo.nix") %}
+{% <ui.codeBlock title="foo.nix"> %}
 ```nix
 {
   config,
@@ -55,7 +55,7 @@ Tutorial, guide, storytelling, idk:
   home.packages = [ pkgs.zola ];
 }
 ```
-{% end %}
+{% </ui.codeBlock> %}
 
 [Scala]: https://scala-lang.org
 [Typelevel]: https://typelevel.org

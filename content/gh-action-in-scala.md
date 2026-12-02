@@ -31,7 +31,7 @@ According to its [metadata syntax] page, every action defined in a repository re
 
 Our action will have two required inputs and a single output, and it will run using node 16:
 
-{% codeBlock(title="action.yml", color="blue") %}
+{% <ui.codeBlock title="action.yml" color="blue"> %}
 ```yml
 name: 'Scala.js adder'
 description: 'Summing two numbers, but with Scala.js'
@@ -49,7 +49,7 @@ runs:
   using: 'node16'
   main: 'index.js'
 ```
-{% end %}
+{% </ui.codeBlock> %}
 
 ### Business logic requirements
 
@@ -62,7 +62,7 @@ The most straightforward and potent tool that will produce <u>javascript code fr
 
 Let's create in our repository a scala file with the required settings to produce a js module using a specific js and scala version:
 
-{% codeBlock(title="index.scala", color="red") %}
+{% <ui.codeBlock title="index.scala" color="red"> %}
 ```scala
 //> using scala "3.2.2"
 //> using platform "js"
@@ -72,7 +72,7 @@ Let's create in our repository a scala file with the required settings to produc
 object index extends App:
     println("Hello world")
 ```
-{% end %}
+{% </ui.codeBlock> %}
 
 Packaging this file is as simple as running the command `scala-cli --power package -f index.scala` (we'll reuse this command later in our CI). This command will produce an `index.js` file that can run locally using `node ./index.js`.
 
@@ -100,7 +100,7 @@ The most straightforward way to test this stack's fundamental libraries is using
 
 To use the toolkit, it's enough to declare it as a dependency in our scala-cli script:
 
-{% codeBlock(title="index.scala", color="red") %}
+{% <ui.codeBlock title="index.scala" color="red"> %}
 ```scala
 //> using scala "3.2.2"
 //> using platform "js"
@@ -111,7 +111,7 @@ To use the toolkit, it's enough to declare it as a dependency in our scala-cli s
 object index extends App:
     println("Hello world")
 ```
-{% end %}
+{% </ui.codeBlock> %}
 
 Now it's time to write an input reading function: we can use `cats.effect.std.Env` to access the environment variables
 
@@ -156,7 +156,7 @@ object index extends IOApp.Simple:
 
 The whole action implementation will then be
 
-{% codeBlock(title="index.scala", color="red") %}
+{% <ui.codeBlock title="index.scala" color="red"> %}
 ```scala
 //> using scala "3.2.2"
 //> using platform "js"
@@ -190,12 +190,12 @@ object index extends IOApp.Simple:
     _ <- setOutput("result", s"${number1 + number2}")
   } yield ()
 ```
-{% end %}
+{% </ui.codeBlock> %}
 
 <details>
 <summary>Safer and shorter alternative that uses decline</summary>
 
-{% codeBlock(title="index.scala", color="red") %}
+{% <ui.codeBlock title="index.scala" color="red"> %}
 ```scala
 //> using scala "3.2.2"
 //> using platform "js"
@@ -225,7 +225,7 @@ object index extends CommandIOApp("adder", "Summing two numbers"):
       .as(ExitCode.Success)
   }
 ```
-{% end %}
+{% </ui.codeBlock> %}
 
 </details>
 
@@ -269,6 +269,7 @@ check-js-file:
 
 Once sure that the transpiled version of our code is correct, we can run our action and test its output directly in its own CI:
 
+{% raw %}
 ```yml
 test-action-itself:
   needs: check-js-file                # There's no point in testing the wrong version
@@ -282,13 +283,15 @@ test-action-itself:
         number-two: 9
     - run: test 12 -eq "${{ steps.test-gh-action.outputs.result }}"
 ```
+{% endraw %}
 
 The last action uses the good old `test` command (aka `[`) to check the action's output for the specified inputs.
 
 <details>
 <summary>Complete CI file</summary>
 
-{% codeBlock(title=".github/workflows/ci.yml", color="green") %}
+{% <ui.codeBlock title=".github/workflows/ci.yml" color="green"> %}
+{% raw %}
 ```yml
 name: Continuos Integration
 on:
@@ -323,7 +326,8 @@ jobs:
           number-two: 9
       - run: test 12 -eq "${{ steps.test-gh-action.outputs.result }}"
 ```
-{% end %}
+{% endraw %}
+{% </ui.codeBlock> %}
 
 </details>
 

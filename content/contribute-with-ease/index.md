@@ -14,7 +14,7 @@ Once I filled those gaps, I realised that there was some **required knowledge th
 
 What I was lacking was the ability to use any **public collaborative version control platform** (that's how Wikipedia defines Github and Gitlab; blame them if the definition is terse).
 
-> {{ info() }} This post aims to be a **simple and easy guide** to help newcomers to collaborate to the OSS project they use and love. I will specifically show how to open a simple Pull Request on [feral] a Typelevel's framework for writing serverless functions in [Scala.js] with [Cats Effect]. The only pre-requirement is having some confidence with [git] and its usage.
+> {{<ui.info />}} This post aims to be a **simple and easy guide** to help newcomers to collaborate to the OSS project they use and love. I will specifically show how to open a simple Pull Request on [feral] a Typelevel's framework for writing serverless functions in [Scala.js] with [Cats Effect]. The only pre-requirement is having some confidence with [git] and its usage.
 
 # Configuring `git` with you GitHub account
 
@@ -76,7 +76,7 @@ Opening github.com/<your-username>/foobar in your browser.
 
 Congratulations you're now able to commmit on GitHub, and you've completed the first step required to contribute :tada:
 
-> {{ info() }} In case of any issue refer to the [getting started with git](https://docs.github.com/en/get-started/getting-started-with-git/set-up-git) guide or ask for help in the comments :wink:
+> {{<ui.info />}} In case of any issue refer to the [getting started with git](https://docs.github.com/en/get-started/getting-started-with-git/set-up-git) guide or ask for help in the comments :wink:
 
 # Using GitHub to interact with other developers
 

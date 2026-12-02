@@ -6,7 +6,7 @@ template="single.html"
 description = "It's a me! Antonio!"
 +++
 
-I'm Antonio Gelameris, a {{ resize_image(path="pages/about_me/scala.png", width=15, height=15, op="fit") }} [Scala] developer currently working at [Hypervolt]
+I'm Antonio Gelameris, a {{<ui.resized_img path="pages/about_me/scala.png" width={15} height={15} op="fit" />}} [Scala] developer currently working at [Hypervolt]
 
 I began this blog mainly for **two** reasons:
 
@@ -19,12 +19,12 @@ I'm a former **physicist**, so I sometimes bother people claiming it, and half *
 
 **Also-fun fact**: I own a really serious :cat: called Galileo
 
-{{ resize_image(path="pages/about_me/galileo.png", width=100, height=100, op="fit", alt="Galileo, the cat") }}
+{{<ui.resized_img path="pages/about_me/galileo.png" width={100} height={100} op="fit" alt="Galileo, the cat" />}}
 
 If you want to get in touch with me, the best places are:
-- {{ resize_image(path="pages/about_me/discord.png", width=15, height=15, op="fit") }} [Scala Italy's Discord Server]
-- {{ resize_image(path="pages/about_me/discord.png", width=15, height=15, op="fit") }} [Typelevel's Discord Server]
-- {{ resize_image(path="pages/about_me/mastodon.png", width=15, height=15, op="fit") }} [Mastodon]
+- {{<ui.resized_img path="pages/about_me/discord.png" width={15} height={15} op="fit" />}} [Scala Italy's Discord Server]
+- {{<ui.resized_img path="pages/about_me/discord.png" width={15} height={15} op="fit" />}} [Typelevel's Discord Server]
+- {{<ui.resized_img path="pages/about_me/mastodon.png" width={15} height={15} op="fit" />}} [Mastodon]
 
 If you're interested, here's my [resume](/resume.pdf)
 

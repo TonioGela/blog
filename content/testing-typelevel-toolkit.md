@@ -16,7 +16,7 @@ Since its creation the [Typelevel toolkit] was lacking any sort of testing, main
 
 Ideally you should be able to write:
 
-{% codeBlock(title="helloWorld.scala") %}
+{% <ui.codeBlock title="helloWorld.scala"> %}
 ```scala
 //> using toolkit typelevel:latest
 
@@ -25,7 +25,7 @@ import cats.effect.*
 object Hello extends IOApp.Simple:
   def run = IO.println("Hello World!")
 ```
-{% end %}
+{% </ui.codeBlock> %}
 
 and calling `scala-cli run {,--js,--native} helloWorld.scala` should **Just Work™** printing `"Hello World!"` to the console.
 
@@ -51,8 +51,8 @@ We decided to follow the latter, as we didn't want to **mangle the GitHub Action
 
 Also, [sbt] is a superb tool for implementing this kind of tests: since it downloads automatically the specified scala-cli artifact we didn't need to have scala-cli installed locally, the version we are testing in particular. The build would be more self-contained, the scala-cli artifact version will be managed as every other dependency by [scala-steward](https://github.com/scala-steward-org/scala-steward) and developers and contributors could test locally the repository with ease with a simple `sbt test`.
 
-> **BONUS EXAMPLE**: Using `scala-cli` in `scala-cli` to run a `scala-cli` script that runs itself
->{% codeBlock(title="recursiveScalaCli.scala", color="green") %}
+{% <ui.quote> %}**BONUS EXAMPLE**: Using `scala-cli` in `scala-cli` to run a `scala-cli` script that runs itself
+{% <ui.codeBlock title="recursiveScalaCli.scala" color="green"> %}
 ```scala
 //> using dep org.virtuslab.scala-cli::cli::1.0.4
 
@@ -61,13 +61,14 @@ import scala.cli.ScalaCli
 object ScalaCliApp extends App:
     ScalaCli.main(Array("run", "recursiveScalaCli.scala"))
 ```
-{%end%}
+{% </ui.codeBlock> %}
+{% </ui.quote> %}
 
 ## First tentative: using the dependency in tests
 
 In order to publish the artifacts locally before testing we needed a new `tests` project and to establish this relationship:
 
-{% codeBlock(title="build.sbt") %}
+{% <ui.codeBlock title="build.sbt"> %}
 ```scala
 //...
 lazy val root = tlCrossRootProject.aggregate(
@@ -84,11 +85,11 @@ lazy val tests = project
   )
 //...
 ```
-{%end%}
+{% </ui.codeBlock> %}
 
 In this way the `test` sbt command will always run a `publishLocal` of the jvm flavor of the toolkit artifact. The project then needed to be set to **not publish its** artifact and to have some dependencies added to actually write the tests. The `scala-cli` dependency needed some trickery (`.cross(CrossVersion.for2_13Use3)`) to use the Scala 3 artifact, the only one published, in Scala 2.13 as well.
 
-{% codeBlock(title="build.sbt") %}
+{% <ui.codeBlock title="build.sbt"> %}
 ```scala
 //...
 lazy val tests = project
@@ -110,7 +111,7 @@ lazy val tests = project
   .enablePlugins(NoPublishPlugin)
 //...
 ```
-{%end%}
+{% </ui.codeBlock> %}
 
 The last bit needed was a way to add to the scripts' body **which version of the artifact we were publishing right before the testing step and which Scala version we were running on**, in order to test it properly. The only place were this **(non-static)** information was present was the build itself, but we needed to have them **as an information in the source code**. We definitively needed some sbt trickery to make it happen.
 
@@ -122,14 +123,14 @@ This was our case with [sbt-buildinfo], a sbt plugin whose punchline is "_I know
 
 As `scalaVersion` and `version` are two information that are injected by default, we just needed to add the plugin into `project/plugins.sbt` and enabling it on `tests` in the build:
 
-{% codeBlock(title="projects/plugins.sbt") %}
+{% <ui.codeBlock title="projects/plugins.sbt"> %}
 ```scala
 //...
 addSbtPlugin("com.eed3si9n" % "sbt-buildinfo" % "0.11.0")
 ```
-{%end%}
+{% </ui.codeBlock> %}
 
-{% codeBlock(title="build.sbt") %}
+{% <ui.codeBlock title="build.sbt"> %}
 ```scala
 //...
 lazy val tests = project
@@ -151,11 +152,11 @@ lazy val tests = project
   .enablePlugins(NoPublishPlugin, BuildInfoPlugin)
 //...
 ```
-{%end%}
+{% </ui.codeBlock> %}
 
 **Time to write the tests!** The first thing that was needed was a way to write on a temporary file the body of the script, including the artifact and Scala version, and then submit the file to scala-cli main method:
 
-{% codeBlock(title="ToolkitTests.scala") %}
+{% <ui.codeBlock title="ToolkitTests.scala"> %}
 ```scala
 package org.typelevel.toolkit
 
@@ -194,7 +195,7 @@ class ToolkitCompilationTest extends CatsEffectSuite {
   )
 }
 ```
-{%end%}
+{% </ui.codeBlock> %}
 
 And with this easy and lean approach we were finally able to **test the toolkit**! :tada::tada::tada:
 
@@ -219,7 +220,7 @@ The thing we needed to intelligently invoke was a mere `java -cp <scala-cli + tr
 
 To begin we had to transform the `tests` project in to a cross project (using [sbt-crossproject](https://github.com/portable-scala/sbt-crossproject), that is embedded in [sbt-typelevel]) and make every subproject `test` command depend on the publication of the respective artifacts:
 
-{% codeBlock(title="build.sbt") %}
+{% <ui.codeBlock title="build.sbt"> %}
 ```scala
 //...
 lazy val tests = crossProject(JVMPlatform, JSPlatform, NativePlatform)
@@ -248,13 +249,13 @@ lazy val tests = crossProject(JVMPlatform, JSPlatform, NativePlatform)
   .enablePlugins(BuildInfoPlugin, NoPublishPlugin)
 //...
 ```
-{% end %}
+{% </ui.codeBlock> %}
 
 One thing to note is that we deliberately made a "mistake". The `munit-cats-effect` and `fs2-io` dependencies are declared using `%%%` the operator that not only appends `_${scalaBinaryVersion}` to the end of the artifact name but also the platform name (appending i.e. for a Scala 3 native dependency `_native0.4_3`), but the `scala-cli` one was declared using just `%%` and the `% Test` modifier was removed. In this way we were sure that, for **every platform**, the `Compile / dependencyClasspath` would have included just the **jvm version of scala-cli**.
 
 To inject the classpath into the source code we leveraged our beloved friend [sbt-buildinfo], that **it's not limited to inject just `SettingKey[T]`s** and/or static information (computed at project load time), but using its own syntax **can inject `TaskKey[T]`s after they've been evaluated** (and re-evaluated each time at compile). So in the common `.settings` we added: 
 
-{% codeBlock(title="build.sbt") %}
+{% <ui.codeBlock title="build.sbt"> %}
 ```scala
 ///...
   buildInfoKeys += scalaBinaryVersion,
@@ -274,11 +275,11 @@ To inject the classpath into the source code we leveraged our beloved friend [sb
     buildInfoKeys += "scala3" -> (scalaVersion.value.head == '3')
 ///...
 ```
-{% end %}
+{% </ui.codeBlock> %}
 
 and in each platform specific section we added to buildInfo the platform's name:
 
-{% codeBlock(title="build.sbt") %}
+{% <ui.codeBlock title="build.sbt"> %}
 ```scala
 //...
   .jvmSettings(
@@ -295,7 +296,7 @@ and in each platform specific section we added to buildInfo the platform's name:
   )
 //...
 ```
-{% end %}
+{% </ui.codeBlock> %}
 
 in this way we could leverage in our source code all the information required to run `scala-cli` and test our snippets:
 
@@ -311,7 +312,7 @@ private val scala3: Boolean            = BuildInfo.scala3
 
 Once we had all the required components, invoking java was easy, we just created and spawned a [Process](https://fs2.io/#/io?id=processes) from the package `fs2.io.process`, that is implemented for every platform under the very same API:
 
-{% codeBlock(title="ScalaCliTest.scala") %}
+{% <ui.codeBlock title="ScalaCliTest.scala"> %}
 ```scala
 import buildinfo.BuildInfo
 import cats.effect.kernel.Resource
@@ -347,7 +348,7 @@ object ScalaCliProcess {
 
 }
 ```
-{% end %}
+{% </ui.codeBlock> %}
 
 Let's dissect this function:
 - `ProcessBuilder` constructor accepts a `String` command and a list of `String` arguments, it can then spawn the subprocess using `.spawn[IO]`, that will return a `Resource[IO, Process[IO]]`. Resource is a really useful Cats Effect datatype that deserves its own post, but you can find some information in [the official documentation](https://typelevel.org/cats-effect/docs/std/resource).
@@ -356,7 +357,7 @@ Let's dissect this function:
 
 Now we needed a method to write in a temporary file the source of each scala-cli script with all the information needed to correctly test the toolkit. Luckily for us `fs2` makes it easy:
 
-{% codeBlock(title="ScalaCliTest.scala") %}
+{% <ui.codeBlock title="ScalaCliTest.scala"> %}
 ```scala
 //...
   private def writeToFile(scriptBody: String)(isTest: Boolean): Resource[IO, String] =
@@ -375,7 +376,7 @@ Now we needed a method to write in a temporary file the source of each scala-cli
       .map(_.toString)
 //...
 ```
-{% end %}
+{% </ui.codeBlock> %}
 
 Dissecting this function too we'll see that:
 - `Files[IO].tempFile` creates a temporary file as a `Resource`, whose release method will **delete the temporary file**.
@@ -386,7 +387,7 @@ Dissecting this function too we'll see that:
 
 The only thing we needed to do was to **combine the two methods** into a testing method:
 
-{% codeBlock(title="ScalaCliTest.scala") %}
+{% <ui.codeBlock title="ScalaCliTest.scala"> %}
 ```scala
 //...
   def testRun(testName:String)(body: String): IO[Unit] = 
@@ -396,7 +397,7 @@ The only thing we needed to do was to **combine the two methods** into a testing
     test(testName)(writeToFile(body)(true).use(f => scalaCli("test" :: f :: Nil)))
 //...
 ```
-{% end %}
+{% </ui.codeBlock> %}
 
 To recap, each of the two methods will run a munit test that:
 - write the `body` argument to a temporary file with the correct extension, prepending the correct `scala-cli` directives
@@ -423,7 +424,7 @@ where `0.1.14-29-d717826-20231004T153011Z-SNAPSHOT` is the version of the toolki
 
 It was then **Time to write and run the actual tests!**
 
-{% codeBlock(title="ToolkitTests.scala") %}
+{% <ui.codeBlock title="ToolkitTests.scala"> %}
 ```scala
 import munit.CatsEffectSuite
 import buildinfo.BuildInfo.scala3
@@ -463,7 +464,7 @@ class ToolkitTests extends CatsEffectSuite {
   //...
 }
 ```
-{% end %}
+{% </ui.codeBlock> %}
 
 The little testing framework we wrote is now capable of both running and testing `scala-cli` scripts that use the typelevel toolkit, and it will test it in every platform and scala version. `sbt test` will now publish both the toolkit and the test toolkit, for every platform, right before running the unit tests, achieving in this way a complete coverage and adding reliability to our releases! :tada: 
 

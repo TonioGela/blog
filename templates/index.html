@@ -1,15 +1,14 @@
 {% extends "base.html" %}
-{% import "macros.html" as macros %}
 
 {% block content %}
 <header class="header">
     {% block header %}
     <figure class="user_logo">
-        <a href="{{config.base_url}}" aria-label="Homepage">{{ macros::logo_img(path=config.extra.profile, size=115, priority=true) }}</a>
+        <a href="{{config.base_url}}" aria-label="Homepage">{{<ui.logo_img path={config.extra.profile} size={115} priority={true} />}}</a>
     </figure>
     <h2 class="site_title">{{config.title}}</h2>
     <div>{{config.description | markdown(inline=true) | safe }}</div>
-    {{ macros::social_list(classes="header_list", bsize="small") }}
+    {{<ui.social_list classes="header_list" bsize="small" socials={config.extra.socials} feed={config.generate_feeds} feed_path="rss.xml" lang={lang} />}}
     {% endblock header %}
 </header>
 
@@ -19,8 +18,8 @@
         <h1 class="article_title">
             <a href="{{page.permalink}}" id="article_link">{% if page.draft %}[DRAFT] {% endif %}{{page.title}}</a>
         </h1>
-        {{ macros::frontmatter(classes="", date=page.date | default(value=""), word_count=page.word_count, read_time=page.reading_time, authors=page.authors) }}
-        <p class="article_content">{{ page.extra.description | default(value=page.content | striptags | truncate) | markdown | safe }}</p>
+        {{<ui.frontmatter classes="" date={page.date | default(value="")} word_count={page.word_count} read_time={page.reading_time} authors={page.authors} author_urls={config.extra.authors} />}}
+        <p class="article_content">{{ page.extra?.description | default(value=page.content | striptags | truncate(length=255)) | markdown | safe }}</p>
         <a class="button small" href="{{page.permalink}}">Continue Reading →</a>
     </article>
     {% endfor %}

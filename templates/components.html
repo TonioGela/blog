@@ -1,48 +1,45 @@
-{% macro mini_logo(classes, title, siteurl, logourl) %}
+{% component ui.mini_logo(classes, title, siteurl, logourl) %}
 <figure class="mini_logo {{ classes }}">
-    <a href="{{siteurl}}" aria-label="Homepage">{{ self::logo_img(path=logourl, size=26) }}</a>
+    <a href="{{siteurl}}" aria-label="Homepage">{{<ui.logo_img path={logourl} size={26} />}}</a>
 </figure>
 <h5>
     <a href="{{siteurl}}">{{title}}</a>
 </h5>
-{% endmacro mini_logo %}
+{% endcomponent ui.mini_logo %}
 
-{% macro social(display, icon, uri, classes, blank, label="") %}
+{% component ui.social(display, icon, uri, classes, blank, label="") %}
 <li>
-    <a rel="me" {% if classes %}class="{{ classes }}" {% endif %} href="{{ uri }}" {% if blank %}target="_blank" {%
-        endif %}{% if not display %} aria-label="{{ label }}"{% endif %}>
-        {{ self::icon(name=icon) }} {% if display %}{{ display }}{% endif %}
+    <a rel="me" {% if classes %}class="{{ classes }}" {% endif %} href="{{ uri }}" {% if blank %}target="_blank" {% endif %}{% if not display %} aria-label="{{ label }}"{% endif %}>
+        {{<ui.icon name={icon} />}} {% if display %}{{ display }}{% endif %}
     </a>
 </li>
-{% endmacro %}
+{% endcomponent ui.social %}
 
-{% macro social_common(classes) %}
-    {% set extra = config.extra %}
-    {% for social in extra.socials %}
-        {{ self::social( display=social.display | default(value=""), icon=social.icon, uri=social.uri, classes=classes, blank=social.blank | default(value=true), label=social.label | default(value=social.icon | capitalize)) }}
+{% component ui.social_common(classes, socials, feed, feed_path, lang) %}
+    {% for social in socials %}
+    {{<ui.social display={social?.display | default(value="")} icon={social.icon} uri={social.uri} classes={classes} blank={social?.blank | default(value=true)} label={social?.label | default(value=social.icon | capitalize)} />}}
     {% endfor %}
 
-    {% if config.generate_feed %}
-    {% set feed_path = config.feed_filename | default(value="rss.xml") %}
+    {% if feed %}
         {% if lang == "en" %}
             {% set feed_uri = feed_path %}
         {% else %}
             {% set feed_uri = lang ~ "/" ~ feed_path %}
         {% endif %}
-    {{ self::social(display="",icon="rss",uri=feed_uri,classes=classes,blank=true,label="RSS feed") }}
+    {{<ui.social display="" icon="rss" uri={feed_uri} classes={classes} blank={true} label="RSS feed" />}}
     {% endif %}
-{% endmacro social_common %}
+{% endcomponent ui.social_common %}
 
-{% macro social_list(classes, bsize) %}
+{% component ui.social_list(classes, bsize, socials, feed, feed_path, lang) %}
 <ul class="social_list {{classes}}">
-    {{ self::social_common(classes="button " ~ bsize ~ " font_faint") }}
+    {{<ui.social_common classes={"button " ~ bsize ~ " font_faint"} socials={socials} feed={feed} feed_path={feed_path} lang={lang} />}}
 </ul>
-{% endmacro social_list %}
+{% endcomponent ui.social_list %}
 
-{% macro frontmatter(classes, date, word_count, read_time, authors) %}
+{% component ui.frontmatter(classes, date, word_count, read_time, authors, author_urls) %}
 <ul class="frontmatter {{classes}}" id="frontmatter">
     {% for author in authors %}
-    <li><a href="{{config.extra.authors[author]}}">@{{author}}</a></li>
+    <li><a href="{{author_urls[author]}}">@{{author}}</a></li>
     <li class="dotDivider"></li>
     {% endfor %}
     <li>
@@ -53,16 +50,69 @@
     <li class="dotDivider"></li>
     <li> {{read_time}} min </li>
 </ul>
-{% endmacro frontmatter %}
+{% endcomponent ui.frontmatter %}
 
-{% macro logo_img(path, size, priority=false) %}
+{% component ui.logo_img(path, size, priority=false) %}
 {%- set a = resize_image(path=path, width=size, height=size, op="fill", format="webp", quality=85) -%}
 {%- set b = resize_image(path=path, width=size * 2, height=size * 2, op="fill", format="webp", quality=85) -%}
 <img src="{{ a.url }}" srcset="{{ a.url }} 1x, {{ b.url }} 2x" width="{{ size }}" height="{{ size }}" alt=""{% if priority %} fetchpriority="high"{% endif %}>
-{%- endmacro logo_img %}
+{%- endcomponent ui.logo_img %}
+
+{% component ui.info() -%}
+{{<ui.icon name="info" />}}
+{%- endcomponent ui.info %}
+
+{% component ui.resized_img(path, width, height, op, alt="") -%}
+{%- set a = resize_image(path=path, width=width, height=height, op=op, format="webp", quality=85) -%}
+{%- set b = resize_image(path=path, width=width * 2, height=height * 2, op=op, format="webp", quality=85) -%}
+<img src="{{ a.url }}" srcset="{{ a.url }} 1x, {{ b.url }} 2x" width="{{ a.width }}" height="{{ a.height }}"
+    loading="lazy" decoding="async" alt="{{ alt }}" style="max-width:100%;height:auto">
+{%- endcomponent ui.resized_img %}
+
+{% component ui.center_img(path, colocated, width, alt="", borderRadius="") -%}
+{%- set p = colocated ~ path -%}
+{%- set a = resize_image(path=p, width=width, height=10000, op="fit", format="webp", quality=85) -%}
+{%- set b = resize_image(path=p, width=width * 2, height=10000, op="fit", format="webp", quality=85) -%}
+<p style="text-align:center;line-height:0">
+    <img src="{{ a.url }}" srcset="{{ a.url }} 1x, {{ b.url }} 2x" width="{{ a.width }}" height="{{ a.height }}"
+        loading="lazy" decoding="async" alt="{{ alt }}"
+        style="max-width:100%;height:auto;{% if borderRadius %}border-radius:{{ borderRadius }}{% endif %}">
+</p>
+{%- endcomponent ui.center_img %}
+
+{% component ui.quote(author="") %}
+<blockquote>
+  {{ body | markdown | safe }}{% if author %}{{ author | markdown | safe }}{% endif %}
+</blockquote>
+{% endcomponent ui.quote %}
+
+{% component ui.yt(id, autoplay=false, css_class="") %}
+<div class="youtube {{ css_class }}">
+    <iframe loading="lazy" src="https://www.youtube.com/embed/{{id}}{% if autoplay %}?autoplay=1{% endif %}"
+    webkitallowfullscreen mozallowfullscreen allowfullscreen frameborder="0">
+  </iframe>
+</div>
+{% endcomponent ui.yt %}
+
+{% component ui.vm(id, css_class="") %}
+<div class="vimeo {{ css_class }}">
+    <iframe loading="lazy" src="https://player.vimeo.com/video/{{id}}" webkitallowfullscreen mozallowfullscreen allowfullscreen frameborder="0"></iframe>
+</div>
+{% endcomponent ui.vm %}
+
+{% component ui.codeBlock(title, color="") -%}
+<div class="code-window">
+    <div class="code-title" {% if color == "green" %}style="background-color:#a3be8c;color:#1a2539;" {% elif color == "blue" %}style="background-color:#6d98ba;color:black;" {% elif color == "yellow" %}style="background-color:#ffb17a;color:black;" {% endif %}>
+        <span class="dot-red"></span>
+        <span class="dot-yellow"></span>
+        <span class="dot-green"></span> {{ title }}
+    </div>
+    <div class="code-body">{{ body | markdown | safe }}</div>
+</div>
+{%- endcomponent ui.codeBlock %}
 
 {# glyphs exported from the old icon font: 1024 units, baseline at y=960 #}
-{% macro icon(name) %}
+{% component ui.icon(name) %}
 {%- if name == "linkedin" %}{% set d = "M384 960v-576h177v91h3q18 -33 62.5 -62t111.5 -29q71 0 114 21q43 20 67 56t33 85q8 49 8 106v308h-185v-273q0 -49 -12.5 -99t-83.5 -50q-72 0 -91 44.5t-19 99.5v278h-185zM64 960v-576h192v576h-192zM64 224q0 -40 28 -68t68 -28t68 28t28 68t-28 68t-68 28t-68 -28 t-28 -68z" %}
 {%- elif name == "rss" %}{% set d = "M0 196v-196q212 0 398 81q187 80 326 219t219 326q81 186 81 398h-197q0 -171 -65 -322t-177.5 -263t-262.5 -177q-151 -66 -322 -66zM0 544v-196q140 0 263 53t215 145t145 215t53 263h-197q0 -48 -9 -94q-10 -47 -27.5 -90t-43.5 -82t-60 -73t-73 -60 q-40 -27 -83 -44.5t-89 -27.5q-46 -9 -94 -9zM0 887q0 -56 40 -96t96 -40q57 0 97 40t40 96t-40 96t-97 40q-56 0 -96 -40t-40 -96z" %}
 {%- elif name == "terminal" %}{% set d = "M256 640v-64h64v64h-64zM256 384v-64h64v64h-64zM0 960h1024v-896h-1024v896zM64 896v-768h896v768h-896zM128 832h768v-640h-768v640zM512 640v-64h192v64h-192zM320 576v-64h64v64h-64zM320 384h64v64h64v64h-64v-64h-64v-64z" %}
@@ -71,4 +121,4 @@
 {%- elif name == "info" %}{% set d = "M96 512q0 86 33 162q65 155 221 222q76 32 162 32t162 -33q155 -65 222 -221q32 -76 32 -162t-33 -162q-65 -155 -221 -222q-76 -32 -162 -32t-162 32.5t-132.5 89t-88.5 132.5q-33 76 -33 162zM0 512q0 -106 40 -199.5t109.5 -163t163 -109.5t199.5 -40t199.5 40 t163 109.5t109.5 163t40 199.5t-40 199.5t-109.5 163t-163 109.5t-199.5 40t-199.5 -40t-163 -109.5t-109.5 -163t-40 -199.5zM384 768v-64h64v-192h-64v-64h192v256h64v64h-256zM448 336v-32q0 -20 14 -34t34 -14h32q20 0 34 14t14 34v32q0 20 -14 34t-34 14h-32 q-20 0 -34 -14t-14 -34z" %}
 {%- endif -%}
 <svg class="icon" viewBox="0 0 1024 1024" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="{{ d }}"/></svg>
-{%- endmacro icon %}
+{%- endcomponent ui.icon %}

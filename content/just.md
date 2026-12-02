@@ -72,6 +72,7 @@ The last time you used [ShellCheck] to check the scripts, the linter exploded, a
 As its Github [README] states, Just _is a handy way to save and run project-specific commands_ called **recipes**, stored in a file called `justfile` with a syntax inspired by **Make**.
 
 Here's a tiny example:
+{% raw %}
 ```just
 build:
     cc *.c -o main
@@ -84,6 +85,7 @@ test-all: build
 test TEST: build
     ./test --test {{TEST}}
 ```
+{% endraw %}
 
 Just searches for a `justfile` in the current directory written in its particular syntax, so let's begin creating one with an hello world recipe and let's try to run it:
 
@@ -119,6 +121,7 @@ Hello World!
 
 Let's try to create a second recipe with an argument.
 
+{% raw %}
 ```just
 hello-world:
     @echo "Hello World!"
@@ -126,6 +129,7 @@ hello-world:
 salute guy:
     @echo "Hello {{guy}}!"
 ```
+{% endraw %}
 <details>
     <summary>output</summary>
 
@@ -143,10 +147,11 @@ echo "Hello Tonio"
 ```
 </details>
 
-The recipe cannot obviously run without an argument since that argument is referred to in the body of the recipe using just syntax `{{ argument_or_variable_name }}`. If you want to "debug" the recipe that will run with the provided arguments, you can use the `--dry-run` command-line flag. This can come in handy if a command is long and complex and you have, for example, to schedule it in your crontab file. Just copy it from there.
+The recipe cannot obviously run without an argument since that argument is referred to in the body of the recipe using just syntax {% raw %}`{{ argument_or_variable_name }}`{% endraw %}. If you want to "debug" the recipe that will run with the provided arguments, you can use the `--dry-run` command-line flag. This can come in handy if a command is long and complex and you have, for example, to schedule it in your crontab file. Just copy it from there.
 
 Arguments are really powerful since they can have **default values** and can be **variadic** (both in the form `zero or more` or `one or more`):
 
+{% raw %}
 ```just
 hello target="World":
     @echo "Hello {{target}}!"
@@ -157,6 +162,7 @@ hello-all +targets="Tim": # One or more plus a default value
 hello-any *targets: # Zero or more
     @echo "Hello {{targets}}!"
 ```
+{% endraw %}
 <details>
     <summary>output</summary>
 
@@ -186,6 +192,7 @@ If we inspect the history of our machine, we'll notice that most of the commands
 
 In the meantime, we can standardize how `foo` is called, how the outputs are redirected, and its execution detached to avoid interactive sessions that might early terminate if you close a terminal session.
 
+{% raw %}
 ```just
 foo_version    := "0.3.0"
 foo_executable := "/home/power_user/foo-" + foo_version + "/bin/foo"
@@ -204,11 +211,13 @@ decrypt target:
 schedule operation:
     nohup {{foo_executable}} "schedule" "{{operation}}" {{conf_file}} &>> {{log_file}} &
 ```
+{% endraw %}
 
 (Probably `nohup` + `&` is overkilling, but who cares :innocent:? )
 
 That's better. We've used **variables** to avoid repetitions, templatized every recipe and added comments. It would be nice, though, to directly tail the `log_file` once a recipe is launched and avoid repetitions even more.
 
+{% raw %}
 ```just
 foo_version    := "0.3.0"
 foo_executable := "/home/power_user/foo-" + foo_version + "/bin/foo"
@@ -240,6 +249,7 @@ tail n="200":
 _run_detached command argument:
     nohup {{foo_executable}} {{command}} {{argument}} {{conf_file}} &>> {{log_file}} &
 ```
+{% endraw %}
 
 Nice, we've used many features of just, in particular recipes whose name begins with an underscore are called *hidden recipes*. Hidden means that if you run `just --list`, they won't get printed since they're meant to be used internally. A special recipe was used, the `default` one, that gets called if you prompt `just` without any recipe name. [EDIT] (Since the name is not precisely `default`, just runs the first recipe in the justfile, that has to be a recipe without arguments)
 
@@ -260,7 +270,8 @@ In fact, it's possible to define [shebang recipes](https://github.com/casey/just
 
 Mixing and stirring _commands_, _recipes_, _just features_ you'll probably come up with something similar to this **prod-like example**:
 
-{% codeBlock(title="Justfile", color="blue") %}
+{% <ui.codeBlock title="Justfile" color="blue"> %}
+{% raw %}
 ```just
 set shell := ["bash", "-uc"]
 
@@ -349,7 +360,8 @@ _mysql_command_to username password query output_file:
 _run_detached command argument:
     nohup {{foo_executable}} {{command}} {{argument}} {{conf_file}} &>> {{log_file}} &
 ```
-{% end %}
+{% endraw %}
+{% </ui.codeBlock> %}
 
 ---
 

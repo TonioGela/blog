@@ -59,8 +59,12 @@ pkgs.stdenvNoCC.mkDerivation {
       (lib.fileset.difference ./static (lib.fileset.maybeMissing ./static/processed_images))
     ];
   };
-  nativeBuildInputs = [ pkgs.zola ];
-  buildPhase = "zola build --output-dir public";
+  nativeBuildInputs = [ pkgs.zola pkgs.cacert ];
+  # zola's HTTP client (reqwest) panics on startup without a CA bundle in the sandbox
+  buildPhase = ''
+    export SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt
+    zola build --output-dir public
+  '';
   installPhase = ''
     mkdir -p $out
     cp -r public $out/public

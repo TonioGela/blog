@@ -1,4 +1,3 @@
-{% import "macros.html" as macros %}
 <!DOCTYPE html>
 <html lang="en">
 
@@ -9,7 +8,7 @@
   <meta name="robots" content="index, follow">
   <meta name="revisit-after" content="3 days">
   <meta name="author" content="{{ config.extra.author }}">
-  {% if page.title %}
+  {% if page is defined and page.title %}
   <title>{{ page.title }} | {{ config.title }}</title>
   <meta name="title" content="{{ page.title }} | {{ config.title }}">
   <meta property="og:title" content="{{ page.title }} | {{ config.title }}">
@@ -20,10 +19,10 @@
   <meta property="og:title" content="{{ config.title }}">
   <meta property="twitter:title" content="{{ config.title }}">
   {% endif %}
-  {% if page.extra.description %}
-  <meta name="description" content="{{ page.extra.description | markdown | striptags }}">
-  <meta property="og:description" content="{{ page.extra.description | markdown | striptags }}">
-  <meta property="twitter:description" content="{{ page.extra.description | markdown | striptags }}">
+  {% if page is defined and page.extra?.description %}
+  <meta name="description" content="{{ page.extra?.description | markdown | striptags }}">
+  <meta property="og:description" content="{{ page.extra?.description | markdown | striptags }}">
+  <meta property="twitter:description" content="{{ page.extra?.description | markdown | striptags }}">
   {% else %}
   <meta name="description" content="{{ config.description | markdown | striptags }}">
   <meta property="og:description" content="{{ config.description | markdown | striptags }}">

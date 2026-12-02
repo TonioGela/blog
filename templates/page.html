@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% import "macros.html" as macros %}
 
 {% block custom_preload %}
 <link rel="preconnect" href="https://giscus.app" crossorigin>
@@ -7,7 +6,7 @@
 
 {% block content %}
 <nav id="overlord" class="overlord">
-  {{ macros::mini_logo(classes="", title=config.title, siteurl=config.base_url, logourl=config.extra.profile) }}
+  {{<ui.mini_logo classes="" title={config.title} siteurl={config.base_url} logourl={config.extra.profile} />}}
 </nav>
 
 <main class="post_container">
@@ -15,8 +14,8 @@
     {% block post %}
     <h1 class="article_title"><a href="{{page.permalink}}" id="article_link">{% if page.draft %}[DRAFT] {% endif %}{{
         page.title }}</a></h1>
-    {{ macros::frontmatter(classes="frontmatter_page", date=page.date, word_count=page.word_count,
-    read_time=page.reading_time, authors=page.authors) }}
+    {{<ui.frontmatter classes="frontmatter_page" date={page.date} word_count={page.word_count}
+    read_time={page.reading_time} authors={page.authors} author_urls={config.extra.authors} />}}
     {{ page.content | safe }}
     {% endblock post %}
   </article>

@@ -14,8 +14,7 @@ render_emoji = true
 
 [markdown.highlighting]
 error_on_missing_language = true
-highlight_code = true
-extra_grammars = [ "syntaxes/just.json", "syntaxes/cli.json", "syntaxes/tree.json" ]
+extra_grammars = [ "syntaxes/cli.json", "syntaxes/tree.json" ]
 theme = "nord"
 
 [link_checker]
