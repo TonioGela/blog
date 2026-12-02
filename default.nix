@@ -3,13 +3,10 @@ let
   pkgs = import pins.nixpkgs-unstable { };
   inherit (pkgs) lib;
 
-  # Kept out of the repo on purpose: the deploy config is part of the build,
-  # not something to hand-edit next to the posts.
   wrangler = pkgs.writeText "wrangler.jsonc" (
     builtins.toJSON {
       name = "blog";
       compatibility_date = "2026-09-11";
-      # no "main": assets-only, so requests never start an isolate
       assets = {
         directory = "./public";
         not_found_handling = "404-page";
@@ -23,9 +20,6 @@ let
     }
   );
 
-  # Applied by Cloudflare to every static asset response. HSTS is not here:
-  # the zone-level setting already sends it, on redirects too.
-  #
   # CSP: giscus is the only third party the pages load; youtube/vimeo are there
   # for the embed shortcodes, unused today but one post away from breaking.
   # style-src allows inline for the same reason: the image shortcodes emit

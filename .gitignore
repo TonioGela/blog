@@ -2,3 +2,11 @@ public
 static/processed_images
 .direnv
 audit-results/
+
+# terranix / OpenTofu (generati o con stato sensibile)
+config.tf.json
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
